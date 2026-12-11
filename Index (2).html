@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <base target="_top">
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --maroon: #801B20;
+      --dark-maroon: #500D12;
+      --gold: #FFD77B;
+      --cream: #FFF8EB;
+      --green: #16803C;
+      --red: #B91C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--cream);
+      color: #262626;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: auto;
+      padding: 14px;
+    }
+
+    .header {
+      background: linear-gradient(135deg,
+          var(--dark-maroon),
+          var(--maroon));
+      color: var(--gold);
+      text-align: center;
+      padding: 28px 15px;
+      border-bottom: 4px solid #D4AF37;
+      border-radius: 16px;
+      margin-bottom: 18px;
+    }
+
+    .header small {
+      letter-spacing: 1.5px;
+      font-size: 10px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin: 12px 0;
+    }
+
+    .header p {
+      color: white;
+      font-size: 13px;
+      margin: 5px 0;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 18px #0000000d;
+      border: 1px solid #eadfc9;
+    }
+
+    h2 {
+      color: var(--maroon);
+      margin-top: 0;
+      font-size: 21px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 15px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #d7d7d7;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+
+    input:focus {
+      outline: 2px solid #d4af37;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 9px;
+      background: var(--maroon);
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: white;
+      color: var(--maroon);
+      border: 1px solid var(--maroon);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .muted {
+      color: #777;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .error {
+      color: var(--red);
+      font-size: 13px;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 15px 0;
+    }
+
+    .stat {
+      padding: 13px 5px;
+      background: #fffaf0;
+      border: 1px solid #eee0bc;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 11px;
+      color: #666;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      margin-top: 6px;
+      color: var(--maroon);
+    }
+
+    .progress {
+      height: 8px;
+      background: #eee;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width .3s;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #181818;
+    }
+
+    #reader video {
+      border-radius: 12px;
+    }
+
+    .result {
+      padding: 22px 12px;
+      text-align: center;
+      border-radius: 12px;
+      margin-top: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .approved {
+      background: #e6f4ea;
+      border: 2px solid #16803c;
+      color: #16803c;
+    }
+
+    .duplicate {
+      background: #fff4dd;
+      border: 2px solid #d97706;
+      color: #925500;
+    }
+
+    .invalid {
+      background: #fde8e8;
+      border: 2px solid #b91c1c;
+      color: #b91c1c;
+    }
+
+    .result-icon {
+      font-size: 44px;
+      font-weight: bold;
+    }
+
+    .result h2 {
+      color: inherit;
+      margin: 8px 0;
+    }
+
+    .result p {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+
+    .result .participant {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #777;
+      padding: 15px;
+      line-height: 1.8;
+    }
+
+
+
+    .event-banner {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      margin: 0 auto 15px;
+    }
+
+    .header {
+      padding: 10px;
+    }
+
+    .header.compact .event-banner {
+      display: none;
+    }
+
+    .header.compact {
+      padding: 15px;
+    }
+  
+    .review { background:#fff4dd; border:2px solid #d97706; color:#925500; }
+    .sound-control { display:flex; align-items:center; gap:8px; font-size:13px; }
+    .sound-control input { width:auto; }
+    </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+
+
+    <div class="header">
+
+      <? if (poster) { ?>
+
+      <img
+    id="entryBanner"
+    class="event-banner"
+    alt="Yuva Utsav 2027 - For Volunteers">
+
+      <script>
+        document.getElementById("entryBanner").src =
+      <?!= JSON.stringify(poster) ?>;
+      </script>
+
+      <? } ?>
+
+      <h1>Volunteer Entry Management</h1>
+
+      <p>3 January 2027 | 8 AM to 2 PM</p>
+
+      <p>Nazrul Kalakshetra, Agartala</p>
+
+    </div>
+
+
+    <!-- LOGIN SECTION -->
+
+    <section id="loginSection" class="card">
+
+      <h2>Volunteer Login</h2>
+
+      <p class="muted">
+        Authorised entry management team only.
+      </p>
+
+      <form id="loginForm">
+
+        <label>Volunteer ID</label>
+
+        <input id="volunteerId"
+             placeholder="ADMIN001"
+             autocomplete="username"
+             maxlength="30"
+             required>
+
+        <label>Access Key</label>
+
+        <input id="accessKey"
+             type="password"
+             autocomplete="current-password"
+             maxlength="64"
+             placeholder="Enter your access key"
+             required>
+
+        <button id="loginButton" type="submit">
+        SECURE LOGIN
+      </button>
+
+      </form>
+
+      <button class="secondary"
+            onclick="togglePassword()">
+      Show / Hide Access Key
+    </button>
+
+      <div id="loginError" class="error"></div>
+
+    </section>
+
+
+    <!-- SCANNER DASHBOARD -->
+
+    <section id="dashboard" class="hidden">
+
+      <div class="card">
+
+        <h2 id="welcomeName">Welcome</h2>
+
+        <p id="volunteerDetails" class="muted"></p>
+
+        <div class="stats">
+
+          <div class="stat">
+            <span>Registered</span>
+            <strong id="registered">--</strong>
+          </div>
+
+          <div class="stat">
+            <span>Checked In</span>
+            <strong id="checkedIn"
+                  style="color:#16803c">--</strong>
+          </div>
+
+          <div class="stat">
+            <span>Pending</span>
+            <strong id="pending">--</strong>
+          </div>
+
+        </div>
+
+        <div id="adminStats" class="stats hidden">
+          <div class="stat"><span>Tickets Ready</span><strong id="readyCount">--</strong></div>
+          <div class="stat"><span>Verified</span><strong id="verifiedCount">--</strong></div>
+          <div class="stat"><span>Needs Review</span><strong id="reviewCount">--</strong></div>
+        </div>
+        <div class="progress">
+          <div id="progressBar"></div>
+        </div>
+
+        <p id="attendanceText" class="muted">
+          Loading attendance...
+        </p>
+
+        <button class="secondary"
+              onclick="refreshStats()">
+        REFRESH ATTENDANCE
+      </button>
+
+      </div>
+
+
+      <div id="helpDeskNotice" class="card hidden">
+        <h2>Help Desk</h2><p class="muted">Attendance overview is available. Participant search will be enabled after the secure backend is installed.</p>
+      </div>
+      <!-- QR SCANNER -->
+
+      <div id="scannerCard" class="card">
+
+        <h2>QR Entry Scanner</h2>
+
+        <label class="sound-control"><input id="soundEnabled" type="checkbox"> Enable scanner sound</label>
+        <div id="reader"></div>
+
+        <button id="startButton"
+              onclick="startCamera()">
+        START CAMERA SCANNER
+      </button>
+
+        <button id="stopButton"
+              class="secondary hidden"
+              onclick="stopCamera()">
+        STOP CAMERA
+      </button>
+
+        <button class="secondary"
+              onclick="document.getElementById('qrFile').click()">
+        UPLOAD QR IMAGE
+      </button>
+
+        <input type="file"
+             id="qrFile"
+             accept="image/*"
+             class="hidden">
+
+        <button class="secondary" onclick="el('qrPhoto').click()">TAKE QR PHOTO</button>
+        <input type="file" id="qrPhoto" accept="image/*" capture="environment" class="hidden">
+        <div id="cameraError" class="error"></div>
+
+        <label>Manual QR Entry</label>
+
+        <input id="manualQR"
+             placeholder="Paste scanned QR text"
+             autocomplete="off"
+             maxlength="100">
+
+        <button onclick="manualScan()">
+        VERIFY & CHECK IN
+      </button>
+
+        <div id="result" class="hidden"></div>
+
+        <button id="nextButton"
+              class="secondary hidden"
+              onclick="nextScan()">
+        SCAN NEXT PARTICIPANT
+      </button>
+
+      </div>
+
+      <div id="volunteerManagement" class="card hidden">
+        <h2>Volunteer Management</h2>
+        <form id="createVolunteerForm">
+          <label for="newVolunteerId">Volunteer ID</label><input id="newVolunteerId" placeholder="VOL001" maxlength="30" required>
+          <label for="newVolunteerName">Volunteer name</label><input id="newVolunteerName" maxlength="150" required>
+          <label for="newVolunteerRole">Role</label><select id="newVolunteerRole" style="width:100%;padding:12px;font-size:16px"><option>Volunteer</option><option>Help Desk</option><option>Administrator</option></select>
+          <label for="newVolunteerGate">Assigned gate / duty</label><input id="newVolunteerGate" placeholder="Gate 1" maxlength="100" required>
+          <button type="submit">CREATE VOLUNTEER ACCOUNT</button>
+        </form>
+        <p id="managementMessage" role="status" class="muted"></p>
+        <div id="newCredential" class="hidden">
+          <p>Copy and privately share these credentials or the single-use link. Links expire after 30 minutes.</p>
+          <textarea id="credentialText" readonly style="width:100%;min-height:110px;overflow-wrap:anywhere"></textarea>
+          <button class="secondary" onclick="el('credentialText').select()">SELECT TO COPY</button>
+          <button class="secondary" onclick="clearCredential()">HIDE CREDENTIALS</button>
+        </div>
+        <button class="secondary" onclick="loadVolunteers()">REFRESH VOLUNTEER LIST</button>
+        <div id="volunteerList"></div>
+      </div>
+
+      <button class="secondary"
+            onclick="logout()">
+      LOGOUT
+    </button>
+
+    </section>
+
+    <div class="footer">
+
+      YUVA UTSAV 2027<br>
+
+    Ek Utsav, Sabke Liye!<br>
+
+    ISKCON Youth Forum, Agartala
+
+    </div>
+
+  </div>
+
+
+  <script>
+    let session = null;
+  let scanner = null;
+  let cameraRunning = false;
+  let busy = false;
+  let awaitingNext = false;
+  let statsTimer = null;
+  let cameraStarting = false;
+  let audio = null;
+  el("soundEnabled").addEventListener("change", async function() {
+    if (!this.checked) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) throw new Error("Audio unavailable");
+      audio = audio || new Audio();
+      await audio.resume();
+    } catch (_) { this.checked = false; }
+  });
+  function playResultSound(approved) {
+    if (!el("soundEnabled").checked || !audio || audio.state !== "running") return;
+    try {
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      osc.frequency.value = approved ? 880 : 330;
+      gain.gain.value = 0.08;
+      osc.connect(gain); gain.connect(audio.destination);
+      osc.start(); osc.stop(audio.currentTime + 0.18);
+    } catch (_) {}
+  }
+
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+
+  function show(id) {
+    el(id).classList.remove("hidden");
+  }
+
+
+  function hide(id) {
+    el(id).classList.add("hidden");
+  }
+
+
+  function togglePassword() {
+
+    const input = el("accessKey");
+
+    input.type =
+      input.type === "password"
+      ? "text"
+      : "password";
+
+  }
+
+
+  // VOLUNTEER LOGIN
+
+  el("loginForm").addEventListener(
+    "submit",
+    function(event) {
+
+      event.preventDefault();
+
+      const id = el("volunteerId")
+        .value.trim().toUpperCase();
+
+      const key = el("accessKey").value.trim();
+
+      el("loginError").textContent = "";
+
+      el("loginButton").disabled = true;
+
+      el("loginButton").textContent =
+        "VERIFYING...";
+
+      google.script.run
+
+        .withSuccessHandler(acceptLogin)
+
+        .withFailureHandler(function(error) {
+
+          el("loginButton").disabled = false;
+
+          el("loginButton").textContent =
+            "SECURE LOGIN";
+
+          el("loginError").textContent =
+            error.message || "Login failed.";
+
+        })
+
+        .volunteerLogin(id, key);
+
+    }
+  );
+
+
+  function acceptLogin(response) {
+
+          el("loginButton").disabled = false;
+
+          el("loginButton").textContent =
+            "SECURE LOGIN";
+
+          if (!response.success) {
+
+            el("loginError").textContent =
+              response.message;
+
+            return;
+
+          }
+
+          session = {
+            id: response.volunteer.id,
+            token: response.token,
+            volunteer: response.volunteer
+          };
+
+          el("accessKey").value = "";
+
+          hide("loginSection");
+          show("dashboard");
+
+          document.querySelector(".header")
+           .classList.add("compact");
+
+          el("welcomeName").textContent =
+            response.volunteer.name;
+
+          el("volunteerDetails").textContent =
+            response.volunteer.role +
+            " | " +
+            response.volunteer.gate;
+
+          if (
+            response.volunteer.role === "Help Desk"
+          ) {
+            hide("scannerCard");
+          } else {
+            show("scannerCard");
+          }
+
+          if (response.volunteer.role === "Administrator") show("adminStats");
+          else hide("adminStats");
+          if (response.volunteer.role === "Help Desk") show("helpDeskNotice");
+          else hide("helpDeskNotice");
+          el("accessKey").type = "password";
+          if (response.volunteer.role === "Administrator") { show("volunteerManagement"); loadVolunteers(); }
+          else hide("volunteerManagement");
+          refreshStats();
+
+          clearInterval(statsTimer);
+
+          statsTimer = setInterval(
+            refreshStats, 60000
+          );
+
+          }
+  function openInvite(location) {
+    const match=String(location.hash||"").replace(/^#/,"").match(/^invite=([^&]+)$/);
+    if(!match) return;
+    let parts; try {parts=decodeURIComponent(match[1]).split(":");} catch(_) {return;}
+    if(parts.length!==2) return;
+    google.script.history.replace(null,{},"");
+    el("loginButton").disabled=true;
+    google.script.run.withSuccessHandler(acceptLogin).withFailureHandler(()=>{el("loginButton").disabled=false;el("loginError").textContent="Link login failed. Request a new link.";}).redeemVolunteerInvite(parts[0],parts[1]);
+  }
+  google.script.url.getLocation(openInvite);
+
+  // LIVE ATTENDANCE
+
+  function refreshStats() {
+
+    if (!session) return;
+
+    const current = session;
+
+    google.script.run
+
+      .withSuccessHandler(function(data) {
+
+        if (session !== current) return;
+
+        el("registered").textContent =
+          data.registered;
+
+        el("checkedIn").textContent =
+          data.checkedIn;
+
+        el("pending").textContent =
+          data.pending;
+
+        el("readyCount").textContent = data.ticketsReady ?? "--";
+        el("verifiedCount").textContent = data.verified ?? "--";
+        el("reviewCount").textContent = data.reviewRequired ?? "--";
+        el("progressBar").style.width =
+          data.attendancePercentage + "%";
+
+        el("attendanceText").textContent =
+          data.attendancePercentage +
+          "% attendance recorded";
+
+      })
+
+      .withFailureHandler(function() {
+
+        if (session !== current) return;
+
+        el("attendanceText").textContent =
+          "Unable to refresh attendance. Retry.";
+
+      })
+
+      .getEntryStatistics(
+        current.id,
+        current.token
+      );
+
+  }
+
+
+  // CAMERA SCANNER
+
+  async function startCamera() {
+
+    if (!session || busy ||
+        awaitingNext || cameraRunning || cameraStarting) return;
+
+    el("cameraError").textContent = "";
+
+    cameraStarting = true;
+    el("startButton").disabled = true;
+
+    try {
+
+      if (typeof Html5Qrcode === "undefined") {
+
+        throw new Error(
+          "Scanner library could not load."
+        );
+
+      }
+
+      if (!scanner) {
+
+        scanner = new Html5Qrcode("reader");
+
+      }
+
+      const policy=document.permissionsPolicy || document.featurePolicy;
+      if(policy && !policy.allowsFeature("camera")) throw new Error("Camera blocked by embedded page permissions policy");
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Camera API unavailable");
+      await scanner.start(
+
+        { facingMode: { ideal: "environment" } },
+
+        {
+          fps: 10,
+          qrbox: { width: 220, height: 220 }
+        },
+
+        function(decodedText) {
+
+          if (!busy && !awaitingNext) {
+
+            submitScan(decodedText);
+
+          }
+
+        },
+
+        function() {}
+
+      );
+
+      cameraRunning = true;
+
+      hide("startButton");
+      show("stopButton");
+
+    } catch (error) {
+
+      el("cameraError").textContent =
+        "Camera error: " + (error.name ? error.name + ": " : "") + (error.message || String(error)) + ". Try Take QR Photo or upload an image.";
+
+    } finally {
+
+      cameraStarting = false;
+      el("startButton").disabled = false;
+
+    }
+
+  }
+
+
+  async function stopCamera() {
+
+    if (scanner && cameraRunning) {
+
+      try {
+
+        await scanner.stop();
+
+        cameraRunning = false;
+
+      } catch (error) {
+
+        el("cameraError").textContent =
+          "Could not stop camera. Reload page.";
+
+        return;
+
+      }
+
+    }
+
+    hide("stopButton");
+    show("startButton");
+
+  }
+
+
+  // UPLOAD QR IMAGE
+
+  [el("qrFile"),el("qrPhoto")].forEach(input => input.addEventListener(
+    "change",
+    async function(event) {
+
+      const file = event.target.files[0];
+
+      if (!file || !session ||
+          busy || awaitingNext || cameraStarting) { event.target.value = ""; return; }
+
+      busy = true;
+
+      el("cameraError").textContent = "";
+
+      let decoded = null;
+      try {
+
+        await stopCamera();
+
+        if (cameraRunning) {
+          throw new Error("Camera still active.");
+        }
+
+        if (!scanner) {
+
+          scanner = new Html5Qrcode("reader");
+
+        }
+
+        const text = await scanner.scanFile(
+          file, true
+        );
+
+        decoded = text;
+
+      } catch (error) {
+
+        el("cameraError").textContent =
+          "Image scan failed: " + (error.message || String(error));
+
+      } finally {
+
+        busy = false;
+
+        event.target.value = "";
+
+      }
+      if (decoded !== null) submitScan(decoded);
+
+    }
+  ));
+
+
+  // MANUAL QR SCAN
+
+  function manualScan() {
+
+    const text = el("manualQR").value.trim();
+
+    if (!text) {
+
+      el("cameraError").textContent =
+        "Please enter the QR text.";
+
+      return;
+
+    }
+
+    submitScan(text);
+
+  }
+
+
+  // SEND QR TO SERVER
+
+  function submitScan(text) {
+
+    if (!session || busy || awaitingNext || session.volunteer.role === "Help Desk") return;
+
+    busy = true;
+    awaitingNext = true;
+
+    const current = session;
+
+    el("cameraError").textContent = "";
+
+    const result = el("result");
+
+    result.className = "result";
+
+    result.textContent = "Verifying ticket...";
+
+    show("result");
+
+    google.script.run
+
+      .withSuccessHandler(function(response) {
+
+        if (session !== current) return;
+
+        busy = false;
+
+        displayResult(response);
+
+        show("nextButton");
+
+        refreshStats();
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        if (session !== current) return;
+
+        busy = false;
+
+        displayResult({
+
+          status: "ERROR",
+
+          message:
+            "Verification failed. Entry not confirmed. " +
+            "Retry or contact supervisor."
+
+        });
+
+        show("nextButton");
+
+      })
+
+      .scanYuvaTicket(
+        current.id,
+        current.token,
+        text
+      );
+
+  }
+
+
+  // DISPLAY VERIFICATION RESULT
+
+  function displayResult(data) {
+
+    const result = el("result");
+
+    result.replaceChildren();
+
+    let title;
+    let icon;
+    let style;
+
+    if (data.status === "APPROVED") {
+
+      title = "ENTRY APPROVED";
+      icon = "✓";
+      style = "approved";
+
+    } else if (data.status === "DUPLICATE") {
+
+      title = "ALREADY CHECKED IN";
+      icon = "!";
+      style = "duplicate";
+
+    } else if (data.status === "REVIEW_REQUIRED" || data.status === "BUSY") {
+      title = data.status === "BUSY" ? "SYSTEM BUSY" : "SUPERVISOR REVIEW";
+      icon = "!";
+      style = "review";
+    } else {
+
+      title = data.status === "INVALID"
+        ? "INVALID TICKET"
+        : "ENTRY NOT APPROVED";
+
+      icon = "✕";
+      style = "invalid";
+
+    }
+
+    result.className = "result " + style;
+
+    function add(tag, text, className) {
+
+      const node = document.createElement(tag);
+
+      node.textContent = text || "";
+
+      if (className) node.className = className;
+
+      result.appendChild(node);
+
+    }
+
+    add("div", icon, "result-icon");
+
+    add("h2", title);
+
+    if (data.name) {
+      add("p", data.name, "participant");
+    }
+
+    if (data.registrationId) {
+      add("p", data.registrationId);
+    }
+
+    if (data.institution) {
+      add("p", data.institution);
+    }
+
+    if (data.checkInTime) {
+      add("p", data.checkInTime);
+    }
+
+    add("p", data.message);
+
+    if (data.logWarning) {
+
+      add(
+        "p",
+        "Attendance recorded, but audit log failed. " +
+        "Inform supervisor."
+      );
+
+    }
+
+    playResultSound(data.status === "APPROVED");
+    if (navigator.vibrate) {
+
+      navigator.vibrate(
+        data.status === "APPROVED"
+        ? 150
+        : [150, 100, 150]
+      );
+
+    }
+
+  }
+
+
+  // PREPARE NEXT SCAN
+
+  function nextScan() {
+
+    if (busy) return;
+
+    el("manualQR").value = "";
+
+    hide("result");
+    hide("nextButton");
+
+    awaitingNext = false;
+
+  }
+
+
+  // VOLUNTEER LOGOUT
+
+  async function logout() {
+
+    if (busy || cameraStarting || managementBusy) return;
+
+    const previous = session;
+
+    session = null;
+
+    clearInterval(statsTimer);
+
+    await stopCamera();
+    if (cameraRunning) { session = previous; statsTimer = setInterval(refreshStats, 60000); return; }
+
+    if (previous) {
+
+      google.script.run
+
+        .withFailureHandler(function() {})
+
+        .volunteerLogout(
+          previous.id,
+          previous.token
+        );
+
+    }
+
+    busy = false;
+    awaitingNext = false;
+
+    hide("volunteerManagement");
+    clearCredential();
+    el("volunteerList").replaceChildren();
+    el("createVolunteerForm").reset();
+    el("managementMessage").textContent = "";
+    hide("dashboard");
+    hide("adminStats");
+    hide("helpDeskNotice");
+    for (const id of ["registered","checkedIn","pending","readyCount","verifiedCount","reviewCount"]) el(id).textContent = "--";
+    el("progressBar").style.width = "0%";
+    el("attendanceText").textContent = "Loading attendance...";
+    el("cameraError").textContent = "";
+    el("result").replaceChildren();
+    hide("result");
+    hide("nextButton");
+
+    el("manualQR").value = "";
+    el("accessKey").value = "";
+    el("loginError").textContent = "";
+
+    show("loginSection");
+
+    document.querySelector(".header")
+  .classList.remove("compact");
+
+  }
+
+
+  let managementBusy = false;
+  function clearCredential() { el("credentialText").value = ""; hide("newCredential"); }
+  function loadVolunteers() {
+    if (!session || session.volunteer.role !== "Administrator") return;
+    const current = session;
+    google.script.run.withSuccessHandler(rows => {
+      if (session !== current) return;
+      const list = el("volunteerList"); list.replaceChildren();
+      rows.forEach(v => {
+        const item = document.createElement("div"); item.style.cssText="border-top:1px solid #eadfc9;padding:12px 0";
+        const heading = document.createElement("strong"); heading.textContent = v.id + " · " + v.name; item.appendChild(heading);
+        const info = document.createElement("p"); info.className="muted"; info.textContent = v.role + " | " + v.gate + " | " + v.status + (v.lastLogin ? " | Last login: " + v.lastLogin : ""); item.appendChild(info);
+        if (v.id !== current.id && v.id !== "ADMIN001") {
+          [["invite","Generate login link"],["reset","Reset access key"],[v.status === "Active" ? "deactivate":"activate",v.status === "Active" ? "Deactivate":"Reactivate"],["revoke","Revoke session"]].forEach(([action,label]) => {
+            if(action==="invite" && (v.role==="Administrator" || v.status!=="Active")) return;
+            const b = document.createElement("button"); b.className="secondary"; b.textContent=label; b.onclick=()=>{ if(confirm(label+" for "+v.id+"?")) manageVolunteer(action,{id:v.id}); }; item.appendChild(b);
+          });
+        }
+        list.appendChild(item);
+      });
+    }).withFailureHandler(e=>{if(session===current) el("managementMessage").textContent=e.message || "Unable to load accounts.";}).adminVolunteerList(current.id,current.token);
+  }
+  function manageVolunteer(action,payload) {
+    if (!session || managementBusy || session.volunteer.role !== "Administrator") return;
+    if (el("credentialText").value && !confirm("Discard the currently displayed access key?")) return;
+    clearCredential(); managementBusy=true;
+    const current=session;
+    el("managementMessage").textContent="Working...";
+    google.script.run.withSuccessHandler(r=>{
+      managementBusy=false; if(session!==current) return;
+      el("managementMessage").textContent=r.message;
+      if(r.loginLink){el("credentialText").value=r.loginLink;show("newCredential");}
+      if(r.accessKey){el("credentialText").value="Volunteer ID: "+r.id+"\nAccess Key: "+r.accessKey;show("newCredential");}
+      if(action==="create") el("createVolunteerForm").reset();
+      loadVolunteers();
+    }).withFailureHandler(e=>{managementBusy=false;if(session===current) el("managementMessage").textContent=e.message || "Action failed. Refresh list before retrying.";}).adminVolunteerAction(current.id,current.token,action,payload);
+  }
+  el("createVolunteerForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const role=el("newVolunteerRole").value;
+    if(role==="Administrator" && !confirm("Create another administrator with full account management access?")) return;
+    manageVolunteer("create",{id:el("newVolunteerId").value,name:el("newVolunteerName").value,role,gate:el("newVolunteerGate").value});
+  });
+
+  </script>
+
+</body>
+
+</html>
