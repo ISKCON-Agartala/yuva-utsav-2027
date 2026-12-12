@@ -123,4 +123,15 @@ $('emImport').onclick=()=>run(async()=>{const f=$('emFile').files[0];if(!f||f.si
 
 async function loadReview(){const root=$('reviewBody');root.replaceChildren();$('reviewStatus').textContent='Loading…';const d=await api('reviewList',auth());if(session?.volunteer.role!=='Administrator')return;$('reviewStatus').textContent=d.records.length+' review record(s) shown (maximum 50).';for(const p of d.records){const a=document.createElement('article');a.className='account';const title=document.createElement('b');title.textContent=p.id;const reason=document.createElement('p');reason.textContent=p.reason;a.append(title,reason);const fields={};for(const [k,label,type] of [['name','Full name','text'],['dob','Date of birth','date'],['mobile','Mobile','tel'],['email','Email','email']]){const l=document.createElement('label');l.textContent=label;const x=document.createElement('input');x.type=type;x.value=p[k];x.disabled=p.pending;l.append(x);a.append(l);fields[k]=x;}for(const [operation,label] of [['correct','Save & revalidate'],['reject','Reject registration']]){const b=document.createElement('button');b.textContent=p.pending?'Awaiting processing':label;b.disabled=p.pending;b.onclick=()=>run(async()=>{if(!confirm(operation==='correct'?'Confirmed all details with participant?':'Reject this unissued registration?'))return;const data=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));const result=await api('reviewSubmit',{...auth(),registrationId:p.id,snapshot:p.snapshot,operation,...data});await loadReview();$('reviewStatus').textContent=result.message;});a.append(b);}root.append(a);}const heading=document.createElement('h3');heading.textContent='Recent review requests';root.append(heading);for(const r of d.recent){const x=document.createElement('p');x.textContent=[r.id,r.status,r.outcome,r.ticket?'Current ticket: '+r.ticket:'',r.email?'Current email: '+r.email:'',r.validation?'Current validation: '+r.validation:''].filter(Boolean).join(' — ');root.append(x);}}
 $('reviewRefresh').onclick=()=>run(loadReview);
+// Redeem a personal link once, after all dashboard handlers are initialized.
+if(invite){
+  $('loginPanel').hidden=true;
+  notice('Signing in with your personal link…');
+  run(async()=>{
+    const [id,code]=invite; invite=null; $('inviteLogin').hidden=true;
+    try{await signed(await api('redeemInvite',{id,code}));}
+    catch(e){if(!session){$('loginPanel').hidden=false;notice((e.message||'Personal link sign-in failed.')+' If needed, request a fresh link from your administrator.');}else{notice(e.message||'Dashboard refresh failed.');}}
+  });
+}
+
 </script></body></html>
